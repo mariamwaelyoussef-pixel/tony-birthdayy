@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tony's Birthday 🎁</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #f5c842; --pink: #ff6b9d; --deep: #1a0a2e;
+      --purple: #6c3baa; --light-purple: #b57bee; --cream: #fff8ee;
+    }
+    body {
+      min-height: 100vh; background: var(--deep);
+      font-family: 'DM Sans', sans-serif; color: var(--cream);
+      overflow: hidden; display: flex; align-items: center;
+      justify-content: center; flex-direction: column;
+    }
+    #bg-canvas { position: fixed; inset: 0; z-index: 0; }
+    .star { position: fixed; background: white; border-radius: 50%; animation: twinkle ease-in-out infinite; z-index: 0; pointer-events: none; }
+    @keyframes twinkle { 0%,100%{opacity:.1;transform:scale(1)} 50%{opacity:1;transform:scale(1.5)} }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+    /* ── SCREEN 1 ── */
+    #game-screen {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; gap: 2rem;
+      animation: fadeIn .8s ease both;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+    .hint-text {
+      font-size: .95rem; letter-spacing: .15em; text-transform: uppercase;
+      color: rgba(255,248,238,.5); animation: hint 2s ease-in-out infinite;
+    }
+    @keyframes hint { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+    /* ── GIFT BOX ── */
+    #gift-wrap {
+      cursor: pointer; position: relative; width: 220px; height: 220px;
+      filter: drop-shadow(0 0 30px rgba(245,200,66,.25));
+      transition: filter .3s, transform .2s;
+    }
+    #gift-wrap:hover { filter: drop-shadow(0 0 55px rgba(245,200,66,.65)); transform: scale(1.04); }
+    #gift-wrap svg { width: 100%; height: 100%; }
+
+    #lid-group { transform-origin: 110px 68px; }
+    #gift-wrap.opening #lid-group {
+      animation: lidPop .65s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    @keyframes lidPop {
+      0%  { transform: rotate(0deg) translateY(0); opacity:1; }
+      40% { transform: rotate(-35deg) translateY(-25px); opacity:1; }
+      100%{ transform: rotate(-55deg) translateY(-70px); opacity:0; }
+    }
+    #gift-wrap.opening #box-body { animation: boxBounce .5s ease; }
+    @keyframes boxBounce { 0%,100%{transform:translateY(0)} 30%{transform:translateY(-10px)} 60%{transform:translateY(4px)} }
+
+    .sparkle-dot {
+      position: absolute; width: 9px; height: 9px; border-radius: 50%;
+      animation: sparkleFly .9s ease forwards; pointer-events: none;
+    }
+    @keyframes sparkleFly {
+      0%  { transform: translate(-50%,-50%) translate(0,0) scale(1.5); opacity: 1; }
+      100%{ transform: translate(-50%,-50%) translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* ── SCREEN 2 ── */
+    #celebrate-screen {
+      display: none; position: relative; z-index: 10;
+      flex-direction: column; align-items: center; gap: 1.5rem;
+      text-align: center;
+      animation: partyIn .8s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes partyIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:none} }
+    #celebrate-screen h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 7vw, 3.8rem); font-weight: 900; line-height: 1.1;
+      background: linear-gradient(120deg, var(--gold) 0%, var(--pink) 50%, var(--light-purple) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .card-inner {
+      background: rgba(255,255,255,.05); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 28px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 0 80px rgba(108,59,170,.3), 0 32px 64px rgba(0,0,0,.4);
+    }
+    .mini-countdown { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: .5rem; }
+    .unit-mini { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+    .unit-box-mini {
+      background: linear-gradient(145deg, rgba(108,59,170,.45), rgba(245,200,66,.15));
+      border: 1px solid rgba(255,255,255,.15); border-radius: 12px;
+      width: 76px; height: 76px; display: flex; align-items: center; justify-content: center;
+    }
+    .unit-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--gold); }
+    .unit-num.flip { animation: numFlip .3s ease-in-out; }
+    @keyframes numFlip { 0%{transform:rotateX(0)} 50%{transform:rotateX(-90deg);opacity:.3} 100%{transform:rotateX(0)} }
+    .unit-label-mini { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,248,238,.45); }
+    .date-badge {
+      display: inline-block; padding: .45rem 1.3rem;
+      border: 1px solid rgba(245,200,66,.4); border-radius: 100px;
+      font-size: .82rem; color: var(--gold); letter-spacing: .1em; margin-top: .5rem;
+    }
+
+    /* party */
+    .confetti-piece { position: fixed; top: -10px; border-radius: 2px; animation: confettiFall linear infinite; z-index: 3; pointer-events: none; }
+    @keyframes confettiFall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:.3} }
+    .balloon { position: fixed; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: floatUp linear infinite; opacity: .85; pointer-events: none; z-index: 2; bottom: -120px; }
+    .balloon::after { content:''; position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); width:1px; height:18px; background:rgba(255,255,255,.4); }
+    @keyframes floatUp { 0%{transform:translateY(0) rotate(-3deg);opacity:0} 10%{opacity:.85} 90%{opacity:.85} 100%{transform:translateY(-110vh) rotate(3deg);opacity:0} }
+    #birthday-today { display:none; color: var(--gold); font-family:'Playfair Display',serif; font-size:1.5rem; margin-top:.5rem; }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- SCREEN 1 -->
+<div id="game-screen">
+  <p class="hint-text">🎁 Click the gift to open it!</p>
+
+  <div id="gift-wrap" onclick="openBox()">
+    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#9b30d0"/><stop offset="100%" style="stop-color:#5b1a8c"/>
+        </linearGradient>
+        <linearGradient id="lidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#f5c842"/><stop offset="100%" style="stop-color:#d4a020"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Box body -->
+      <g id="box-body">
+        <rect x="30" y="90" width="160" height="115" rx="8" fill="url(#boxGrad)" stroke="#c06fd0" stroke-width="1.5"/>
+        <rect x="30" y="90" width="160" height="28" rx="8" fill="rgba(255,255,255,.08)"/>
+        <rect x="102" y="90" width="16" height="115" rx="4" fill="#f5c842" opacity=".9"/>
+        <rect x="30" y="143" width="160" height="14" rx="4" fill="#f5c842" opacity=".9"/>
+        <circle cx="60" cy="120" r="5" fill="rgba(255,255,255,.14)"/>
+        <circle cx="90" cy="162" r="4" fill="rgba(255,255,255,.11)"/>
+        <circle cx="158" cy="116" r="6" fill="rgba(255,255,255,.11)"/>
+        <circle cx="170" cy="172" r="4" fill="rgba(255,255,255,.09)"/>
+        <circle cx="50" cy="177" r="5" fill="rgba(255,255,255,.09)"/>
+      </g>
+
+      <!-- Lid -->
+      <g id="lid-group">
+        <rect x="22" y="68" width="176" height="30" rx="8" fill="url(#lidGrad)" stroke="#e8b020" stroke-width="1.5"/>
+        <rect x="22" y="68" width="176" height="12" rx="8" fill="rgba(255,255,255,.2)"/>
+        <rect x="102" y="68" width="16" height="30" rx="4" fill="#c8850a" opacity=".8"/>
+        <!-- Bow -->
+        <ellipse cx="88" cy="60" rx="22" ry="14" fill="#ff6b9d" transform="rotate(-20 88 60)" stroke="#e0508a" stroke-width="1"/>
+        <ellipse cx="132" cy="60" rx="22" ry="14" fill="#ff6b9d" transform="rotate(20 132 60)" stroke="#e0508a" stroke-width="1"/>
+        <ellipse cx="110" cy="63" rx="10" ry="9" fill="#ff8fb5" stroke="#e0508a" stroke-width="1"/>
+        <path d="M100 72 Q80 86 70 96" stroke="#ff6b9d" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M120 72 Q140 86 150 96" stroke="#ff6b9d" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- Stars -->
+        <text x="46" y="57" font-size="14" text-anchor="middle" fill="#f5c842">✦</text>
+        <text x="174" y="59" font-size="12" text-anchor="middle" fill="#ff6b9d">✦</text>
+        <text x="110" y="34" font-size="16" text-anchor="middle" fill="#b57bee">✦</text>
+      </g>
+    </svg>
+    <!-- Sparkles injected here by JS -->
+    <div id="sparkle-zone" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></div>
+  </div>
+
+  <p style="font-size:.8rem;color:rgba(255,248,238,.3);letter-spacing:.1em;">for Tony 🎂</p>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="celebrate-screen">
+  <div class="card-inner">
+    <div style="font-size:2.2rem;letter-spacing:.25em;margin-bottom:.8rem;animation:pulse 1.8s ease-in-out infinite">🎉 🎂 🎈</div>
+    <h1>Happy Birthday,<br>Tony!</h1>
+    <p style="margin-top:.6rem;color:rgba(255,248,238,.65);font-size:1rem;max-width:300px;line-height:1.6;">Wishing you the most amazing day filled with joy, love, and all your favourite things!</p>
+    <div style="margin:1.8rem 0 .5rem;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,248,238,.4);">Time until the big day</div>
+    <div class="mini-countdown" id="countdown-display">
+      <div class="unit-mini"><div class="unit-box-mini"><span class="unit-num" id="days">00</span></div><span class="unit-label-mini">Days</span></div>
+      <div class="unit-mini"><div class="unit-box-mini"><span class="unit-num" id="hours">00</span></div><span class="unit-label-mini">Hours</span></div>
+      <div class="unit-mini"><div class="unit-box-mini"><span class="unit-num" id="minutes">00</span></div><span class="unit-label-mini">Minutes</span></div>
+      <div class="unit-mini"><div class="unit-box-mini"><span class="unit-num" id="seconds">00</span></div><span class="unit-label-mini">Seconds</span></div>
+    </div>
+    <div id="birthday-today">🎂 Today is Tony's Birthday! 🎂</div>
+    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,.3),transparent);margin:1.5rem 0;"></div>
+    <div class="date-badge">📅 May 13th — Tony's Special Day</div>
+  </div>
+</div>
+
+<script>
+/* ── BG CANVAS ── */
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+const pts=Array.from({length:80},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,dx:(Math.random()-.5)*.35,dy:(Math.random()-.5)*.35,r:Math.random()*2+.5,a:Math.random()}));
+const COLS=['#f5c842','#ff6b9d','#b57bee','#6c3baa','#fff8ee'];
+(function animBg(){
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.8);
+  g.addColorStop(0,'#2a0e52');g.addColorStop(.6,'#1a0a2e');g.addColorStop(1,'#0d0618');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  pts.forEach((p,i)=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=COLS[i%COLS.length];ctx.globalAlpha=p.a*.5;ctx.fill();ctx.globalAlpha=1;
+    p.x+=p.dx;p.y+=p.dy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+  });
+  requestAnimationFrame(animBg);
+})();
+
+/* ── STARS ── */
+for(let i=0;i<45;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2.5+1;
+  Object.assign(s.style,{width:sz+'px',height:sz+'px',top:Math.random()*100+'vh',left:Math.random()*100+'vw',animationDuration:(Math.random()*2.5+1.5)+'s',animationDelay:(Math.random()*3)+'s'});
+  document.body.appendChild(s);
+}
+
+/* ── OPEN BOX ── */
+let opened=false;
+function openBox(){
+  if(opened)return; opened=true;
+  const zone=document.getElementById('sparkle-zone');
+  const sc=['#f5c842','#ff6b9d','#b57bee','#4fd1c5','#fff8ee'];
+  for(let i=0;i<20;i++){
+    const dot=document.createElement('div');dot.className='sparkle-dot';
+    const angle=(i/20)*Math.PI*2, dist=60+Math.random()*70;
+    dot.style.cssText=`left:50%;top:40%;background:${sc[i%sc.length]};--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;animation-delay:${Math.random()*.15}s;`;
+    zone.appendChild(dot);
+  }
+  document.getElementById('gift-wrap').classList.add('opening');
+  playHappyBirthday();
+  setTimeout(()=>{
+    document.getElementById('game-screen').style.display='none';
+    const cel=document.getElementById('celebrate-screen');
+    cel.style.display='flex';
+    spawnParty();
+    startCountdown();
+  },700);
+}
+
+/* ── HAPPY BIRTHDAY MELODY ── */
+function playHappyBirthday(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ac=new AC();
+    const notes=[
+      [264,.75],[264,.25],[297,1],[264,1],[352,1],[330,2],
+      [264,.75],[264,.25],[297,1],[264,1],[396,1],[352,2],
+      [264,.75],[264,.25],[528,1],[440,1],[352,1],[330,1],[297,2],
+      [469,.75],[469,.25],[440,1],[352,1],[396,1],[352,2]
+    ];
+    const beat=60/160; let t=ac.currentTime+.1;
+    notes.forEach(([freq,dur])=>{
+      const osc=ac.createOscillator(), gain=ac.createGain();
+      osc.connect(gain);gain.connect(ac.destination);
+      osc.type='sine'; osc.frequency.setValueAtTime(freq,t);
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(.35,t+.04);
+      gain.gain.linearRampToValueAtTime(.28,t+dur*beat-.06);
+      gain.gain.linearRampToValueAtTime(0,t+dur*beat);
+      osc.start(t);osc.stop(t+dur*beat); t+=dur*beat;
+    });
+  }catch(e){}
+}
+
+/* ── PARTY SPAWN ── */
+function spawnParty(){
+  const bc=['#ff6b9d','#f5c842','#6c3baa','#4fd1c5','#fc8181','#b57bee'];
+  for(let i=0;i<10;i++){
+    const b=document.createElement('div');b.className='balloon';
+    const sz=Math.random()*35+45,col=bc[i%bc.length];
+    Object.assign(b.style,{width:sz+'px',height:sz*1.2+'px',left:(Math.random()*92)+'vw',background:col,boxShadow:`inset -5px -7px 0 rgba(0,0,0,.12)`,animationDuration:(Math.random()*8+9)+'s',animationDelay:(Math.random()*4)+'s'});
+    document.body.appendChild(b);
+  }
+  const cc=['#f5c842','#ff6b9d','#b57bee','#6c3baa','#4fd1c5','#fff8ee'];
+  for(let i=0;i<38;i++){
+    const c=document.createElement('div');c.className='confetti-piece';
+    const w=Math.random()*8+4,h=Math.random()*14+6;
+    Object.assign(c.style,{width:w+'px',height:h+'px',left:Math.random()*100+'vw',background:cc[Math.floor(Math.random()*cc.length)],animationDuration:(Math.random()*5+5)+'s',animationDelay:(Math.random()*6)+'s',borderRadius:Math.random()>.5?'50%':'2px',transform:`rotate(${Math.random()*360}deg)`});
+    document.body.appendChild(c);
+  }
+}
+
+/* ── COUNTDOWN ── */
+const BM=5,BD=13;
+function getNext(){const n=new Date();let t=new Date(n.getFullYear(),BM-1,BD,0,0,0);if(n>=t)t=new Date(n.getFullYear()+1,BM-1,BD,0,0,0);return t;}
+function isToday(){const n=new Date();return n.getMonth()+1===BM&&n.getDate()===BD;}
+function pad(n){return String(n).padStart(2,'0');}
+const prev={days:'',hours:'',minutes:'',seconds:''};
+function startCountdown(){
+  if(isToday()){document.getElementById('countdown-display').style.display='none';document.getElementById('birthday-today').style.display='block';return;}
+  function tick(){
+    const diff=getNext()-new Date();
+    const vals={days:pad(Math.floor(diff/86400000)),hours:pad(Math.floor((diff%86400000)/3600000)),minutes:pad(Math.floor((diff%3600000)/60000)),seconds:pad(Math.floor((diff%60000)/1000))};
+    for(const[k,v]of Object.entries(vals)){
+      const el=document.getElementById(k);
+      if(v!==prev[k]){el.textContent=v;el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');prev[k]=v;}
+    }
+  }
+  tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
